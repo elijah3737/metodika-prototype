@@ -24,7 +24,7 @@ BRAND = dict(
     rating="5,0", reviews="125", lat=55.6636, lon=37.7325, postal="109559",
 )
 
-NAV = [("menu/","Меню"),("napitki/","Напитки"),("zavtraki/","Завтраки"),
+NAV = [("menu/","Меню"),("zavtraki/","Завтраки"),
        ("dostavka/","Доставка"),("about/","О кофейне"),("otzyvy/","Отзывы"),
        ("kontakty/","Контакты"),("blog/","Блог")]
 
@@ -168,7 +168,10 @@ section{padding:62px 0}
 .card .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
 .card .price{font-weight:800;font-size:15px}
 .card .more{font-size:13px;font-weight:700;color:var(--coffee)}
-.mcat{margin-top:40px}
+.mchips{position:sticky;top:71px;z-index:30;background:var(--bg);padding:13px 0;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0 6px}
+.mchips a{font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:30px;border:1px solid var(--line);background:var(--card);color:var(--ink2);white-space:nowrap;transition:.2s}
+.mchips a:hover{color:var(--ink);border-color:var(--coffee)}
+.mcat{margin-top:40px;scroll-margin-top:150px}
 .mcat h3{font-size:24px;margin:0 0 4px}
 .mcat .ce{color:var(--ink2);font-size:14px;margin:0 0 16px}
 .mlist{display:grid;grid-template-columns:1fr 1fr;gap:2px 40px}
@@ -232,6 +235,7 @@ footer.site .copy{border-top:1px solid #3b2c1d;margin-top:34px;padding-top:18px;
   .two,.dhero,footer.site .top{grid-template-columns:1fr;gap:26px}
   .feats,.cards,.revs,.aspect{grid-template-columns:1fr 1fr}
   .mlist,.cgrid,.dmeta{grid-template-columns:1fr}
+  .mchips{flex-wrap:nowrap;overflow-x:auto;top:0}
   .mbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--ink);padding:9px;gap:7px;justify-content:space-around}
   .mbar a{flex:1;text-align:center;color:var(--bg);font-size:11px;font-weight:700;padding:7px 2px}
   .mbar a span{display:block;font-size:17px;margin-bottom:2px}
@@ -275,6 +279,7 @@ def footer(root):
             '<div><h4>Навигация</h4>%s</div>'
             '<div><h4>Контакты</h4><a href="%s" target="_blank" rel="noopener">%s</a><a href="tel:%s">%s</a>'
             '<a href="%s" target="_blank" rel="noopener">Яндекс.Карты →</a>'
+            '<a href="https://t.me/METODIKA_LYUBLINO" target="_blank" rel="noopener">Telegram-канал →</a>'
             '<span style="display:block;color:#b59f80;font-size:13.5px;margin-top:8px">%s</span></div>'
             '</div><div class="copy">© 2026 Методика · Люблино, ЮВАО · metodika-coffee.ru</div></div></footer>') % (
         root or "./", navlinks, BRAND["route"], BRAND["addr"], BRAND["phone_href"], BRAND["phone"], BRAND["route"], BRAND["hours"])
@@ -481,7 +486,7 @@ def build_home():
       '<h1 class="rise d1">Методика <span class="ital">хорошего кофе</span> в Люблино</h1>'
       '<p class="lead rise d2">Уютная кофейня на Люблинской улице рядом с ЖК «Люблинский парк». Спешелти-кофе, матча, бабл-ти, завтраки и десерты — каждый день, у вашего дома.</p>'
       '<div class="cta-row rise d3"><a class="btn" href="%s" target="_blank" rel="noopener">Построить маршрут</a>'
-      '<a class="btn ghost" href="menu/">Посмотреть меню</a><a class="btn ghost" href="dostavka/">Доставка</a></div></div>'
+      '<a class="btn ghost" href="menu/">Посмотреть меню</a></div></div>'
       '<div class="hero-art rise d2"><div class="ph a"><span class="mono">М</span><span class="cap">фото · кофе с собой</span></div>'
       '<div class="ph b"><span class="cap">матча</span></div><div class="ph c"><span class="cap">десерт</span></div></div></div></div>'
       '<section style="padding-top:18px"><div class="wrap"><span class="eyebrow">Почему сюда возвращаются</span>'
@@ -537,11 +542,14 @@ MENU = [
 
 def build_menu():
     cats = ""
+    chips = ""
     sections = []
-    for title, ce, items in MENU:
+    for i, (title, ce, items) in enumerate(MENU):
+        cid = "cat%d" % i
+        chips += '<a href="#%s">%s</a>' % (cid, title)
         rows = "".join('<div class="mi"><span class="n">%s</span><span class="dots"></span><span class="p">%s</span></div>' % (n,p) for n,p in items)
-        cats += '<div class="mcat"><h3>%s</h3>%s<div class="mlist">%s</div></div>' % (
-            title, ('<p class="ce">%s</p>' % ce) if ce else '<div style="height:8px"></div>', rows)
+        cats += '<div class="mcat" id="%s"><h3>%s</h3>%s<div class="mlist">%s</div></div>' % (
+            cid, title, ('<p class="ce">%s</p>' % ce) if ce else '<div style="height:8px"></div>', rows)
         mitems = []
         for n,p in items:
             mi = {"@type":"MenuItem","name":n}
@@ -557,7 +565,8 @@ def build_menu():
       '<h1 class="sec-h" style="font-size:clamp(32px,5vw,52px)">Меню кофейни «Методика» в Люблино</h1>'
       '<p class="sec-sub">Спешелти-кофе на свежем зерне, матча, бабл-ти, завтраки и десерты. Цены актуальны, витрина десертов обновляется. Люблинская, 76к2 рядом с ЖК «Люблинский парк».</p>'
       '<div class="cta-row" style="margin-top:20px"><a class="btn" href="../dostavka/">Заказать доставку</a><a class="btn ghost" href="%s" target="_blank" rel="noopener">Построить маршрут</a></div>'
-      '%s<div style="height:30px"></div></section></div>%s') % (BRAND["route"], cats, faq_block(qa, "Частые вопросы о меню", alt=True))
+      '<div class="mchips">%s</div>'
+      '%s<div style="height:30px"></div></section></div>%s') % (BRAND["route"], chips, cats, faq_block(qa, "Частые вопросы о меню", alt=True))
     menu_ld = ld({"@context":"https://schema.org","@type":"Menu","name":"Меню кофейни Методика","hasMenuSection":sections})
     jsonld = menu_ld + ld_faq(qa) + ld_breadcrumb([("Главная","/"),("Меню","/menu/")])
     page(1, "menu", "menu/", "Меню и цены — кофейня «Методика» в Люблино",
